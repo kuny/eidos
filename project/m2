@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export JAVA_HOME="$PWD/work/m2/jdk/Contents/Home"
+export PATH="$JAVA_HOME/bin:$PATH"
+export COURSIER_CACHE="$PWD/work/m2/cache"
+echo 'e988d533a020e5b60ec22c3b5df4cd3e3df465f4fdc3951c63036e21483978e4  work/m2/sbt.jar' | shasum -a256 -c -
+exec "$JAVA_HOME/bin/java" -Xmx1g -Dsbt.supershell=false -Dsbt.server.autostart=false \
+  -Dsbt.boot.directory="$PWD/work/m2/boot" -Dsbt.global.base="$PWD/work/m2/global" \
+  -Dsbt.ivy.home="$PWD/work/m2/ivy" -Dsbt.override.build.repos=true \
+  -Dsbt.repository.config="$PWD/project/repositories" -jar work/m2/sbt.jar "$@"
