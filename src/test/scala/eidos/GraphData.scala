@@ -37,7 +37,9 @@ object Json02:
     out
   private def strings(xs: Vector[String]) = array(xs.map(x => new JsonPrimitive(x)))
   def encode(a: Audit, graph: GraphData): String =
-    graph.validate(a)
+    document(a,Vector(graph))
+
+  def document(a: Audit, graphs: Vector[GraphData]): String =
     val model = new JsonObject()
     model.addProperty("command",a.command)
     model.addProperty("intBitwidth",a.width)
@@ -45,8 +47,17 @@ object Json02:
       val scope = new JsonObject()
       a.bounds.foreach(b => scope.addProperty(b.sig,b.upper))
       model.add("scope",scope)
+    val out = new JsonObject()
+    out.addProperty("format","testera-output")
+    out.addProperty("version","0.2")
+    out.add("model",model)
+    out.add("cases",array(graphs.zipWithIndex.map((g,i) => encodeCase(a,g,i+1))))
+    out.toString
+
+  private def encodeCase(a: Audit, graph: GraphData, ordinal: Int): JsonObject =
+    graph.validate(a)
     val c = new JsonObject()
-    c.addProperty("id","case-001")
+    c.addProperty("id","case-" + ordinal.toString.reverse.padTo(3,'0').reverse)
     c.addProperty("kind",if a.check then "counterexample" else "instance")
     c.add("atoms",array(graph.atoms.map { t =>
       val obj = new JsonObject()
@@ -67,9 +78,4 @@ object Json02:
         obj.addProperty("name",t.name)
         obj.add("atoms",strings(row))
         obj))
-    val out = new JsonObject()
-    out.addProperty("format","testera-output")
-    out.addProperty("version","0.2")
-    out.add("model",model)
-    out.add("cases",array(Vector(c)))
-    out.toString
+    c
