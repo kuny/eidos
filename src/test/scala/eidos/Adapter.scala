@@ -34,8 +34,8 @@ object Adapter:
     Failed(kind, e.getClass.getSimpleName)
 
   def solve(fixture: Fixture, index: Int): Outcome =
-    if sys.props("os.name") != "Mac OS X" || Runtime.version.feature != 17 then
-      return Failed(Problem.Unsupported, "requires macOS/JDK17")
+    if sys.props("os.name") != "Linux" || Runtime.version.feature != 17 then
+      return Failed(Problem.Unsupported, "requires Linux/JDK17")
     val code = comments.replaceAllIn(fixture.source, " ")
     if """\b(seq|String)\b""".r.findFirstIn(code).nonEmpty || code.contains(34.toChar) then
       return Failed(Problem.Unsupported, "seq or String")

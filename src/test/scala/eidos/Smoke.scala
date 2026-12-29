@@ -6,7 +6,7 @@ import edu.mit.csail.sdg.translator.{A4Options, TranslateAlloyToKodkod}
 
 object Smoke:
   def main(args: Array[String]): Unit =
-    require(args.isEmpty && Runtime.version.feature == 17 && sys.props("os.name") == "Mac OS X")
+    require(args.isEmpty && Runtime.version.feature == 17 && sys.props("os.name") == "Linux")
     val world = CompUtil.parseEverything_fromString(A4Reporter.NOP, "sig A {} run { some A } for 1")
     val opts = new A4Options
     require(opts.solver.id() == "sat4j")
