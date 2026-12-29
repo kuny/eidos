@@ -1,0 +1,23 @@
+cpu -24
+memory 0 AS ValueError('current limit exceeds maximum limit')
+timeout parent -9 child gone
+control 0 inside ok
+read allowed
+read allowed
+read allowed
+read allowed
+write allowed
+connect errno 0
+restricted 0 inside ok
+read errno 1
+read errno 1
+read errno 1
+read errno 1
+write errno 1
+connect errno 1
+invalid 65  sandbox-exec: unbound variable: invalid at <input string>, line 1, column 2
+
+Backtrace:
+<input stri
+missing REFUSED
+temp removed True

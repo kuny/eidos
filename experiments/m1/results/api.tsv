@@ -1,0 +1,83 @@
+CMD	probes-0-0	Check Exists for exactly 2 A	sat4j	true	check Exists for exactly 2 A
+CMD	probes-0-1	Check Exists for exactly 2 A	sat4j	true	check Exists for exactly 2 A
+CMD	probes-0-2	Check Exists for exactly 2 A	sat4j	true	check Exists for exactly 2 A
+CMD	probes-1-0	Check Plain for exactly 2 A	sat4j	true	check Plain for exactly 2 A
+CMD	probes-1-1	Check Plain for exactly 2 A	sat4j	true	check Plain for exactly 2 A
+CMD	probes-1-2	Check Plain for exactly 2 A	sat4j	true	check Plain for exactly 2 A
+CMD	probes-2-0	Check Predicate for exactly 2 A	sat4j	true	check Predicate for exactly 2 A
+VAR	probes-2-0	$miss_pv	1:1	1	A$1
+CMD	probes-2-1	Check Predicate for exactly 2 A	sat4j	true	check Predicate for exactly 2 A
+VAR	probes-2-1	$miss_pv	1:1	1	A$1
+CMD	probes-2-2	Check Predicate for exactly 2 A	sat4j	true	check Predicate for exactly 2 A
+VAR	probes-2-2	$miss_pv	1:1	1	A$1
+CMD	probes-3-0	Check Pair for exactly 2 A	sat4j	true	check Pair for exactly 2 A
+VAR	probes-3-0	$Pair_first	1:1	1	A$1
+VAR	probes-3-0	$Pair_second	1:1	1	A$0
+CMD	probes-3-1	Check Pair for exactly 2 A	sat4j	true	check Pair for exactly 2 A
+VAR	probes-3-1	$Pair_first	1:1	1	A$1
+VAR	probes-3-1	$Pair_second	1:1	1	A$0
+CMD	probes-3-2	Check Pair for exactly 2 A	sat4j	true	check Pair for exactly 2 A
+VAR	probes-3-2	$Pair_first	1:1	1	A$1
+VAR	probes-3-2	$Pair_second	1:1	1	A$0
+CMD	probes-4-0	Check Nested for exactly 2 A	sat4j	true	check Nested for exactly 2 A
+CMD	probes-4-1	Check Nested for exactly 2 A	sat4j	true	check Nested for exactly 2 A
+VAR	probes-4-1	$Nested_inner	1:1	2	A$0,A$1;A$1,A$0
+CMD	probes-4-2	Check Nested for exactly 2 A	sat4j	true	check Nested for exactly 2 A
+VAR	probes-4-2	$Nested_inner	1:1	2	A$0,A$1;A$1,A$0
+CMD	probes-5-0	Check SetWitness for exactly 2 A	sat4j	true	check SetWitness for exactly 2 A
+VAR	probes-5-0	$SetWitness_group	1:1	1	A$0;A$1
+CMD	probes-5-1	Check SetWitness for exactly 2 A	sat4j	true	check SetWitness for exactly 2 A
+VAR	probes-5-1	$SetWitness_group	1:1	1	A$0;A$1
+CMD	probes-5-2	Check SetWitness for exactly 2 A	sat4j	true	check SetWitness for exactly 2 A
+VAR	probes-5-2	$SetWitness_group	1:1	1	A$0;A$1
+CMD	probes-6-0	Check Negative for exactly 2 A	sat4j	true	check Negative for exactly 2 A
+VAR	probes-6-0	$Negative_number	1:1	1	-1
+CMD	probes-6-1	Check Negative for exactly 2 A	sat4j	true	check Negative for exactly 2 A
+VAR	probes-6-1	$Negative_number	1:1	1	-1
+CMD	probes-6-2	Check Negative for exactly 2 A	sat4j	true	check Negative for exactly 2 A
+VAR	probes-6-2	$Negative_number	1:1	1	-1
+CMD	probes-7-0	Check EmptySet for exactly 2 A	sat4j	true	check EmptySet for exactly 2 A
+VAR	probes-7-0	$EmptySet_g	1:1	1	[]
+CMD	probes-7-1	Check EmptySet for exactly 2 A	sat4j	true	check EmptySet for exactly 2 A
+VAR	probes-7-1	$EmptySet_g	1:1	1	[]
+CMD	probes-7-2	Check EmptySet for exactly 2 A	sat4j	true	check EmptySet for exactly 2 A
+VAR	probes-7-2	$EmptySet_g	1:1	1	[]
+CMD	fact-0-0	Check Plain for exactly 2 A	sat4j	true	check Plain for exactly 2 A
+VAR	fact-0-0	$Plain_fv	1:1	1	A$1
+CMD	fact-0-1	Check Plain for exactly 2 A	sat4j	true	check Plain for exactly 2 A
+VAR	fact-0-1	$Plain_fv	1:1	1	A$1
+CMD	fact-0-2	Check Plain for exactly 2 A	sat4j	true	check Plain for exactly 2 A
+VAR	fact-0-2	$Plain_fv	1:1	1	A$1
+CMD	fact-1-0	Check Mixed for exactly 2 A	sat4j	true	check Mixed for exactly 2 A
+VAR	fact-1-0	$Mixed_fv	1:1	1	A$1
+VAR	fact-1-0	$Mixed_av	1:1	1	A$1
+CMD	fact-1-1	Check Mixed for exactly 2 A	sat4j	true	check Mixed for exactly 2 A
+VAR	fact-1-1	$Mixed_fv	1:1	1	A$1
+VAR	fact-1-1	$Mixed_av	1:1	1	A$1
+CMD	fact-1-2	Check Mixed for exactly 2 A	sat4j	true	check Mixed for exactly 2 A
+VAR	fact-1-2	$Mixed_fv	1:1	1	A$1
+VAR	fact-1-2	$Mixed_av	1:1	1	A$1
+CMD	fact-2-0	Check EmptySet for exactly 2 A	sat4j	true	check EmptySet for exactly 2 A
+VAR	fact-2-0	$EmptySet_fv	1:1	1	A$1
+VAR	fact-2-0	$EmptySet_g	1:1	1	[]
+CMD	fact-2-1	Check EmptySet for exactly 2 A	sat4j	true	check EmptySet for exactly 2 A
+VAR	fact-2-1	$EmptySet_fv	1:1	1	A$1
+VAR	fact-2-1	$EmptySet_g	1:1	1	[]
+CMD	fact-2-2	Check EmptySet for exactly 2 A	sat4j	true	check EmptySet for exactly 2 A
+VAR	fact-2-2	$EmptySet_fv	1:1	1	A$1
+VAR	fact-2-2	$EmptySet_g	1:1	1	[]
+CMD	binary-tree-0-0	Run Show for 3 Node	sat4j	true	run Show for 3 Node
+CMD	binary-tree-0-1	Run Show for 3 Node	sat4j	true	run Show for 3 Node
+CMD	binary-tree-0-2	Run Show for 3 Node	sat4j	true	run Show for 3 Node
+CMD	binary-tree-1-0	Check EveryNodeHasLeft for 3 Node	sat4j	true	check EveryNodeHasLeft for 3 Node
+VAR	binary-tree-1-0	$EveryNodeHasLeft_n	1:1	1	Node$0
+CMD	binary-tree-1-1	Check EveryNodeHasLeft for 3 Node	sat4j	true	check EveryNodeHasLeft for 3 Node
+VAR	binary-tree-1-1	$EveryNodeHasLeft_n	1:1	1	Node$0
+CMD	binary-tree-1-2	Check EveryNodeHasLeft for 3 Node	sat4j	true	check EveryNodeHasLeft for 3 Node
+VAR	binary-tree-1-2	$EveryNodeHasLeft_n	1:1	1	Node$0
+CMD	int-model-0-0	Run Show for 3 Item	sat4j	true	run Show for 3 Item
+VAR	int-model-0-0	$Show_i	1:1	1	Item$0
+CMD	int-model-0-1	Run Show for 3 Item	sat4j	true	run Show for 3 Item
+VAR	int-model-0-1	$Show_i	1:1	1	Item$0
+CMD	int-model-0-2	Run Show for 3 Item	sat4j	true	run Show for 3 Item
+VAR	int-model-0-2	$Show_i	1:1	1	Item$0
