@@ -7,7 +7,10 @@ object AdapterTest:
     require(args.isEmpty)
     for (f,i,p) <- List((Broken,0,Problem.Parse),(Tree,-1,Problem.Selection),(Tree,2,Problem.Selection),
         (MissingScope,0,Problem.Scope),(Child,0,Problem.Unsupported),(Subset,0,Problem.Unsupported),
-        (Temporal,0,Problem.Unsupported)) do
+        (Temporal,0,Problem.Unsupported),(Implicit,0,Problem.Selection),
+        (Steps,0,Problem.Scope),(IllTyped,0,Problem.Model)) ++
+        List(MutableField,Always,After,Unused,Ordering,Range,Increment,EqualRange,Colors)
+          .map(f => (f,0,Problem.Unsupported)) do
       Adapter.solve(f,i) match
         case Failed(reason,_) if reason == p => ()
         case other => sys.error(s"$f expected $p, received $other")
@@ -24,4 +27,5 @@ object AdapterTest:
           if f == Graph then require(a.bounds == Vector(Bound("V",4,true)))
           if f == Numbers then require(a.overall == Some(3) && a.bounds.isEmpty)
         case other => sys.error(s"$f $other")
-    println("PASS 13 SAT / 2 UNSAT / 7 rejected")
+    require(Adapter.failure(new IllegalStateException("model-like text"),true).reason == Problem.Solver)
+    println("PASS 13 SAT / 2 UNSAT / 19 rejected / injected failure")
