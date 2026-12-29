@@ -1,0 +1,26 @@
+solve binary-tree.als#0/64 (run) exit=0 12953ms -> complete sat/exhausted cases=15
+solve binary-tree.als#0/2 (run) exit=0 12334ms -> partial sat/case_limit cases=2
+solve binary-tree.als#1/64 (check) exit=0 13205ms -> complete sat/exhausted cases=22
+solve unsat.als#0/1 (run) exit=0 11580ms -> complete unsat/exhausted cases=0
+impl correct: PASS (partial data in binary-tree.als#0/2); failures=0; no cases from unsat.als#0/1
+impl wrongChild: FAIL; failures=7; no cases from unsat.als#0/1
+    binary-tree.als#1/64 case-002: witness Node$1 not in nodesWithoutLeft
+    binary-tree.als#1/64 case-006: witness Node$2 not in nodesWithoutLeft
+    binary-tree.als#1/64 case-010: witness Node$2 not in nodesWithoutLeft
+impl someInsteadOfEvery: FAIL; failures=30; no cases from unsat.als#0/1
+    binary-tree.als#0/64 case-002: everyNodeHasLeft != relation oracle
+    binary-tree.als#0/64 case-003: everyNodeHasLeft != relation oracle
+    binary-tree.als#0/64 case-004: everyNodeHasLeft != relation oracle
+impl dropsIsolated: FAIL; failures=1; no cases from unsat.als#0/1
+    binary-tree.als#1/64 case-001: counterexample but everyNodeHasLeft=true
+fault caller timeout 2000ms: exit=null signal=SIGKILL 2003ms -> inconclusive callerTimeout ""
+fault disconnect (SIGKILL ./eidos) at 5000ms: exit=null signal=SIGKILL 5004ms -> inconclusive disconnect ""
+fault unsupported profile maxCases=3: exit=2 signal=null 150ms -> failed INVALID_INPUT "Eidos trial failed"
+fault stale snapshotId: exit=2 signal=null 116ms -> failed STALE_MODEL "Eidos trial failed"
+fault broken JSON on stdin: exit=2 signal=null 113ms -> failed INVALID_INPUT "Eidos trial failed"
+client exit 0 but error field: inconclusive
+client truncated output: inconclusive
+client two documents: inconclusive
+client case_limit but exit 2: inconclusive
+client kind flipped to counterexample: inconclusive
+client caseCount inflated: inconclusive

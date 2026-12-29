@@ -1,4 +1,4 @@
-"""Internal single-request codec for fixed trials. No installed command or path resolution."""
+"""M4a provisional single-request codec for fixed models."""
 import hashlib
 import json
 import sys
@@ -19,7 +19,7 @@ LIMITS=dict(timeoutMs=10000,maxOutputBytes=4194304)
 # No caller-controlled filenames or fault modes.
 PROFILES={(PATH,0,64):"run",(PATH,0,2):"limited",(PATH,1,64):"check",
           ("unsat.als",0,1):"unsat"}
-CAP=dict(toolVersion="M3c-internal",operations=OPS,schemaIds={"data":DATA["$id"],
+CAP=dict(toolVersion="M4a-local",operations=OPS,schemaIds={"data":DATA["$id"],
          "request":"urn:eidos:trial:request","response":"urn:eidos:trial:response"},
          supportedFeatures=["fixed-static","linux-container"],unsupportedFeatures=["external-model","MCP"],
          limits=dict(**LIMITS,maxInputBytes=4096,required=True,timeoutScope="worker",
@@ -163,6 +163,7 @@ def check(q,r,status):
             need((r["search"]=="unsat")==(mode=="unsat"))
         if doc:
             need(doc["model"]["command"]==r["audit"]["apiCommand"])
+            need(len({core.identity(c) for c in doc["cases"]})==n)
             need([c["id"] for c in doc["cases"]]==[f"case-{i+1:03}" for i in range(n)])
 
 
@@ -194,7 +195,8 @@ def dispatch(q,image):
         return fail("INVALID_INPUT")
     selected=audit(q,mode)
     try:
-        result,_,_=core.execute(image,mode)
+        # Prepare Linux only after validating the entire request.
+        result,_,_=core.execute(image() if callable(image) else image,mode)
     except Exception:
         result=core.Result()
     return base|solve_body(result,selected)

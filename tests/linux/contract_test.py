@@ -65,6 +65,11 @@ def test(image):
              p.stderr==(b"Eidos trial failed\n" if expected else b""))
         need(b"secret" not in p.stdout)
         c.RESPONSE.validate(json.loads(p.stdout))
+    # Real launcher, one missing descriptor at a time. Only literal commands.
+    for command in ("exec ./eidos 0<&-", "exec ./eidos 1>&-", "exec ./eidos 2>&-"):
+        for payload in (wire(request("capabilities")),b"{",wire(q)):
+            proc=sp.run(["/bin/sh","-c",command],input=payload,capture_output=True,timeout=5)
+            need(proc.returncode==3 and not proc.stdout and not proc.stderr)
     closed=io.BytesIO()
     closed.close()
     need(c.serve(None,io.BytesIO(wire(q)),closed,io.BytesIO())==3)
@@ -75,6 +80,11 @@ def test(image):
         req=q|dict(path=path,commandIndex=i,maxCases=n,snapshotId=c.catalog(path)["snapshotId"])
         result=roundtrip(req,image)
         need(result["caseCount"]=={"limited":2,"run":15,"check":22,"unsat":0}[mode])
+        if mode=="limited":
+            replay=json.loads(wire(result))
+            cases=replay["partialData"]["cases"]
+            cases[1]=dict(cases[0],id=cases[1]["id"])
+            reject(req,replay,0)
         reject(req,result,2)
         reject(req,result|dict(caseCount=42),0)
         reject(req,result|dict(partialData=None),0)

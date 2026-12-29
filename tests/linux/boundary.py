@@ -15,6 +15,8 @@ import time
 from dataclasses import dataclass
 
 BASE="sha256:9860cf4d9df523bc28d20ac1778710600b23f212bd45a6b0412bfc18609f66ab"
+# M3b image measured and independently reproduced (docs/reviews/m3b-linux.md).
+M3B_WORKER="sha256:420bd2c2c1913367a11d9e69400152fc461918c3d0b2b2069204bcd6d72cfaf8"
 JDK="1d808f4b558e9de63d8ba3ead21ffc8b9de204894eff3c19d52c1480aa17cc58"
 JAVA="/opt/jdk-17.0.21.1+2/bin/java"
 DOCKER=["/usr/local/bin/docker","--context","desktop-linux"]
@@ -102,10 +104,15 @@ def build_image(worker=False):
                check=True,timeout=20)
         if worker:
             add_worker(ctx/"app")
-        shutil.copyfile(archive,ctx/"jdk.tar.gz")
-        need(digest(ctx/"jdk.tar.gz")==JDK)
-        (ctx/"Dockerfile").write_text("FROM ubuntu:24.04\nADD jdk.tar.gz /opt/\nCOPY app/ /app/\n")
-        image=docker("build","--network=none","--pull=false","--quiet",str(ctx),timeout=180)
+        # Avoid generating a fresh JDK build context for every local invocation.
+        # Reuse only the pinned content ID, never a mutable tag or a saved result.
+        if worker and M3B_WORKER in docker("image","ls","-aq","--no-trunc").splitlines():
+            image=M3B_WORKER
+        else:
+            shutil.copyfile(archive,ctx/"jdk.tar.gz")
+            need(digest(ctx/"jdk.tar.gz")==JDK)
+            (ctx/"Dockerfile").write_text("FROM ubuntu:24.04\nADD jdk.tar.gz /opt/\nCOPY app/ /app/\n")
+            image=docker("build","--network=none","--pull=false","--quiet",str(ctx),timeout=180)
         need(re.fullmatch("sha256:[a-f0-9]{64}",image))
         meta=inspect("image",image)
         layers=base["RootFS"]["Layers"]
