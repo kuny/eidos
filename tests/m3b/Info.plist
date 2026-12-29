@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>jp.atelier-kame.eidos.m3btrial</string>
+<key>CFBundleExecutable</key><string>Probe</string>
+<key>CFBundleName</key><string>EidosM3bTrial</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSBackgroundOnly</key><true/>
+</dict></plist>
