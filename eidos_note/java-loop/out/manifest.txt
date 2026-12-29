@@ -1,0 +1,2 @@
+CMD 0 kind=run sat=true solveMs=496 cmd=Run Show for 3 Node
+CMD 1 kind=check sat=true solveMs=62 cmd=Check EveryNodeHasLeft for 3 Node

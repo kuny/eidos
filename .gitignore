@@ -1,0 +1,20 @@
+.DS_Store
+*.class
+*.jar
+target/
+.bsp/
+.bloop/
+.metals/
+.scala-build/
+.idea/
+.project
+.classpath
+.venv/
+__pycache__/
+*.pyc
+tools/
+work/
+dist/
+
+# Machine-specific Claude Code configuration (shared policy stays tracked).
+.claude/settings.local.json

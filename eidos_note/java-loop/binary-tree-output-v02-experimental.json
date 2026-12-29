@@ -1,0 +1,102 @@
+{
+  "format": "testera-output",
+  "version": "0.2-experimental",
+  "model": {
+    "command": "Run Show for 3 Node",
+    "scope": {
+      "Node": 3
+    },
+    "intBitwidth": 4,
+    "sourceHash": "sha256:3816274f3c9956cf5e107f6fbd22021de0e6ac9dba9fdfe5200543809d85db62",
+    "note": "experimental: witnesses added to case-002 only; v0.1 file untouched"
+  },
+  "cases": [
+    {
+      "id": "case-001",
+      "kind": "instance",
+      "command": "Run Show for 3 Node",
+      "scope": {
+        "Node": 3
+      },
+      "atoms": [
+        {
+          "id": "Node$0",
+          "sigs": [
+            "Node"
+          ]
+        },
+        {
+          "id": "Node$1",
+          "sigs": [
+            "Node"
+          ]
+        },
+        {
+          "id": "Node$2",
+          "sigs": [
+            "Node"
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "field": "Node.left",
+          "tuples": []
+        },
+        {
+          "field": "Node.right",
+          "tuples": [
+            [
+              "Node$0",
+              "Node$2"
+            ],
+            [
+              "Node$1",
+              "Node$0"
+            ]
+          ]
+        }
+      ],
+      "stats": {
+        "solveMs": 496
+      }
+    },
+    {
+      "id": "case-002",
+      "kind": "counterexample",
+      "command": "Check EveryNodeHasLeft for 3 Node",
+      "scope": {
+        "Node": 3
+      },
+      "atoms": [
+        {
+          "id": "Node$0",
+          "sigs": [
+            "Node"
+          ]
+        }
+      ],
+      "relations": [
+        {
+          "field": "Node.left",
+          "tuples": []
+        },
+        {
+          "field": "Node.right",
+          "tuples": []
+        }
+      ],
+      "stats": {
+        "solveMs": 62
+      },
+      "witnesses": [
+        {
+          "name": "$EveryNodeHasLeft_n",
+          "atoms": [
+            "Node$0"
+          ]
+        }
+      ]
+    }
+  ]
+}

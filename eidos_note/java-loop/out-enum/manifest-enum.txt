@@ -1,0 +1,2 @@
+CMD 0 kind=run enumerated=15 totalMs=747 cmd=Run Show for 3 Node
+CMD 1 kind=check enumerated=22 totalMs=199 cmd=Check EveryNodeHasLeft for 3 Node

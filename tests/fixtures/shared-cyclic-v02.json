@@ -1,0 +1,59 @@
+{
+  "cases": [
+    {
+      "atoms": [
+        {
+          "id": "Node$0",
+          "sigs": [
+            "Node"
+          ]
+        },
+        {
+          "id": "Node$1",
+          "sigs": [
+            "Node"
+          ]
+        }
+      ],
+      "id": "case-002",
+      "kind": "instance",
+      "relations": [
+        {
+          "field": "Node.next",
+          "tuples": [
+            [
+              "Node$0",
+              "Node$1"
+            ],
+            [
+              "Node$1",
+              "Node$0"
+            ]
+          ]
+        },
+        {
+          "field": "Node.parent",
+          "tuples": [
+            [
+              "Node$0",
+              "Node$1"
+            ],
+            [
+              "Node$1",
+              "Node$1"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "format": "testera-output",
+  "model": {
+    "command": "run {} for 2 Node",
+    "intBitwidth": 4,
+    "scope": {
+      "Node": 2
+    }
+  },
+  "version": "0.2"
+}

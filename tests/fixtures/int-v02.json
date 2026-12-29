@@ -1,0 +1,51 @@
+{
+  "format": "testera-output",
+  "version": "0.2",
+  "model": {
+    "command": "Run Show for 3 Item",
+    "scope": {
+      "Item": 3
+    },
+    "intBitwidth": 4,
+    "sourceHash": "sha256:8bb0b8258c78f8e19f2313db6fbd4740980d6fc2ff3eec4ffab5f22391ddba43"
+  },
+  "cases": [
+    {
+      "id": "case-001",
+      "kind": "instance",
+      "command": "Run Show for 3 Item",
+      "scope": {
+        "Item": 3
+      },
+      "atoms": [
+        {
+          "id": "Item$0",
+          "sigs": [
+            "Item"
+          ]
+        },
+        {
+          "id": "7",
+          "sigs": [
+            "Int"
+          ],
+          "value": 7
+        }
+      ],
+      "relations": [
+        {
+          "field": "Item.v",
+          "tuples": [
+            [
+              "Item$0",
+              "7"
+            ]
+          ]
+        }
+      ],
+      "stats": {
+        "solveMs": 419
+      }
+    }
+  ]
+}
