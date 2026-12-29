@@ -1,5 +1,6 @@
 """macOS parent for the fixed M3b Linux trial, not an external interface."""
 import base64
+import io
 import hashlib
 import json
 import os
@@ -79,13 +80,19 @@ def verify_case(mode,digest,index,command,ordinal,xml64,data64):
     need(len(raw)<32768 and b"<!" not in raw)
     data=json.loads(base64.b64decode(data64,validate=True),object_pairs_hook=xml.unique)
     key="Items-0" if mode=="busy" else f"Tree-{index}"
-    with tempfile.TemporaryDirectory(dir=b.ROOT) as tmp:
-        directory=Path(tmp)
-        (directory/(key+".xml")).write_bytes(raw)
-        (directory/(key+".tsv")).write_text(
-            f"{digest}\t{index}\t{str(index==1).lower()}\t{command}\t1\t4\t-\t\ttrue\t-")
-        with patch.object(xml,"OUT",directory):
-            xml.compare(key,data)
+    # Use only memory for per-solve validation, including during abrupt termination.
+    class Evidence:
+        def __truediv__(self,name):
+            if name==key+".xml":
+                return io.BytesIO(raw)
+            need(name==key+".tsv")
+            return self
+
+        def read_text(self):
+            return f"{digest}\t{index}\t{str(index==1).lower()}\t{command}\t1\t4\t-\t\ttrue\t-"
+
+    with patch.object(xml,"OUT",Evidence()):
+        xml.compare(key,data)
     case,=data["cases"]
     need(case["id"]=="case-001" and "stats" not in case)
     meaning(key,case)
@@ -161,19 +168,26 @@ def receive(mode,token,r):
             # Missing trustworthy completion after confirmed UNSAT violates the
             # response contract. Process cause remains available on Exit.
             error="CONTRACT_VIOLATION" if search=="unsat" else "WORKER_FAILED"
+        # A lost final acknowledgment cannot commit the Nth case.
+        if len(cases)==MODES[mode]:
+            cases.pop()
         return Result(search,completion,error,partialData=doc if cases else None)
     except Exception:
         return Result(search,error="CONTRACT_VIOLATION")
 
 
-def run(image,mode):
+def execute(image,mode):
     need(mode in MODES)
     token=secrets.token_hex(16)
     budget=8192 if mode=="over" else 4*1024*1024
     deadline=10
     memory=128 if mode=="oom" else 384
     r=b._trial(image,MAIN,mode+":"+token,deadline,budget,memory,96,64 if mode=="oom" else 160)
-    result=receive(mode,token,r)
+    return receive(mode,token,r),token,r
+
+
+def run(image,mode):
+    result,token,r=execute(image,mode)
     n=len((result.data or result.partialData or {"cases":[]})["cases"])
     print(mode,r.reason,r.status,round(r.elapsed,3),len(r.output),result.search,
           result.completion,result.error,n,flush=True)
@@ -196,6 +210,8 @@ def run(image,mode):
         need(result.search=="unsat" and result.completion=="exhausted" and result.data and n==0)
     elif mode=="limited":
         need(n==2 and result.completion=="case_limit" and result.partialData and not result.error)
+        lost=receive(mode,token,b.Exit("failed",137,r.output,0,0))
+        need(lost.error=="WORKER_FAILED" and not lost.data and len(lost.partialData["cases"])==1)
     elif mode=="afterUnsat":
         need(result.search=="unsat" and result.error=="CONTRACT_VIOLATION" and n==0)
     elif mode in {"broken","invalid","reject"}:
@@ -235,10 +251,14 @@ def main():
                 print("PASS changed isolation readback refused")
             else:
                 raise b.Refused("changed isolation readback accepted")
+    import recovery
+    recovery.test(image)
     regression(image)
     for mode in MODES:
         run(image,mode)
     print("PASS M3b fixed worker trials")
+    import contract_test
+    contract_test.test(image)
 
 
 if __name__=="__main__":

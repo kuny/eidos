@@ -1,4 +1,5 @@
 """macOS-only fixed trial supervisor. No mounts, caller Docker options or worker paths."""
+import guardian
 import hashlib
 import json
 import os
@@ -156,8 +157,7 @@ def _trial(image,main,mode,seconds,budget,mem,pids,heap):
           "-XX:ActiveProcessorCount=1","-XX:+UseSerialGC","-XX:-UsePerfData",
           "-XX:+DisableAttachMechanism","-XX:+ExitOnOutOfMemoryError","-Djava.io.tmpdir=/tmp",
           "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn","-cp","/app:/app/*",main,mode]
-    try:
-        cid=docker("create","--pull=never","--name",name,"--label","eidos.trial="+name,
+    options=("--pull=never","--name",name,"--label","eidos.trial="+name,
             "--network=none","--ipc=none","--cgroupns=private","--read-only",
             "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=33554432,mode=1777",
             "--user=65534:65534","--cap-drop=ALL","--security-opt=no-new-privileges",
@@ -165,6 +165,9 @@ def _trial(image,main,mode,seconds,budget,mem,pids,heap):
             "--pids-limit="+str(pids),"--ulimit","core=0:0","--ulimit","nofile=128:128",
             "--log-driver=none","--restart=no","--workdir=/tmp",
             "--entrypoint=/usr/bin/timeout",image,*args)
+    p=guardian.Lease(name,image,options,seconds)
+    try:
+        cid=p.read(12)
         need(re.fullmatch("[a-f0-9]{64}",cid))
         meta=inspect("container",cid)
         verify(meta,image,name,mem,pids,args)
@@ -174,69 +177,48 @@ def _trial(image,main,mode,seconds,budget,mem,pids,heap):
         reason=None
         output=bytearray()
         children=0
-        p=sp.Popen([*DOCKER,"start","-a",cid],stdin=sp.DEVNULL,stdout=sp.PIPE,
-                   stderr=sp.DEVNULL,env=ENV,bufsize=0)
-        try:
-            arm=mode.startswith("busy:") or mode.startswith("stall:")
-            while True:
-                left=deadline-time.monotonic()
-                if left<=0 or not select.select([p.stdout],[],[],left)[0]:
-                    reason="timeout"
-                    break
-                chunk=os.read(p.stdout.fileno(),min(16384,budget-len(output)+1))
-                if time.monotonic()>=deadline:
-                    reason="timeout"
-                    break
-                if not chunk:
-                    break
-                if len(output)+len(chunk)>budget:
-                    output.extend(chunk[:budget-len(output)])
-                    reason="output_limit"
-                    break
-                output.extend(chunk)
-                if arm and output.count(b"\n")>=2:
-                    # Test only: force a real deadline during ongoing enumeration.
-                    deadline=min(deadline,time.monotonic()+0.05)
-                    arm=False
-                if mode=="family" and not children and b"pids_denied" in output:
-                    children=sum("sleep 15" in line for line in docker("top",cid,timeout=2).splitlines())
-            if reason is None:
+        p.start()
+        arm=mode.startswith("busy:") or mode.startswith("stall:")
+        while True:
+            left=deadline-time.monotonic()
+            if left<=0 or not select.select([p.stdout],[],[],left)[0]:
+                reason="timeout"
+                break
+            chunk=os.read(p.stdout.fileno(),min(16384,budget-len(output)+1))
+            if time.monotonic()>=deadline:
+                reason="timeout"
+                break
+            if not chunk:
+                break
+            if len(output)+len(chunk)>budget:
+                output.extend(chunk[:budget-len(output)])
+                reason="output_limit"
+                break
+            output.extend(chunk)
+            if arm and output.count(b"\n")>=2:
+                # Test only: force a real deadline during ongoing enumeration.
+                deadline=min(deadline,time.monotonic()+0.05)
+                arm=False
+            if mode=="family" and not children and b"pids_denied" in output:
+                children=sum("sleep 15" in line for line in docker("top",cid,timeout=2).splitlines())
+        if reason:
+            p.stdout.close()  # Do not leave attach blocked writing into a full pipe.
+            if inspect("container",cid)["State"]["Running"]:
                 try:
-                    p.wait(timeout=max(0,deadline-time.monotonic()))
-                except sp.TimeoutExpired:
-                    reason="timeout"
-            if reason:
-                p.stdout.close()  # Do not leave attach blocked writing into a full pipe.
-                if inspect("container",cid)["State"]["Running"]:
-                    try:
-                        docker("kill",cid)
-                    except Refused:
-                        need(not inspect("container",cid)["State"]["Running"])
-                try:
-                    p.wait(timeout=2)
-                except sp.TimeoutExpired:
-                    p.kill()
-                    p.wait(timeout=2)
-            state=inspect("container",cid)["State"]
-            need(state["Status"]=="exited" and not state["Running"] and state["Pid"]==0)
-            status=state["ExitCode"]
-            if state["OOMKilled"]:
-                reason="memory"
-            elif reason is None:
-                reason="failed" if status or p.returncode else "ok"
-            return Exit(reason,status,bytes(output),time.monotonic()-start,children)
-        finally:
-            p.stdout.close()
-            if p.poll() is None:
-                p.kill()
-                p.wait(timeout=2)
+                    docker("kill",cid)
+                except Refused:
+                    need(not inspect("container",cid)["State"]["Running"])
+        rc=p.status()
+        state=inspect("container",cid)["State"]
+        need(state["Status"]=="exited" and not state["Running"] and state["Pid"]==0)
+        status=state["ExitCode"]
+        if state["OOMKilled"]:
+            reason="memory"
+        elif reason is None:
+            reason="failed" if status or rc else "ok"
+        return Exit(reason,status,bytes(output),time.monotonic()-start,children)
     finally:
-        # Only the unique labelled trial container, including failed starts.
-        owned=docker("ps","-aq","--no-trunc","--filter","label=eidos.trial="+name)
-        if owned:
-            need(re.fullmatch("[a-f0-9]{64}",owned))
-            docker("rm","-fv",owned)
-            need(not docker("ps","-aq","--filter","label=eidos.trial="+name))
+        p.close()
 
 
 def qualify(image):
