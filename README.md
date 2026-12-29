@@ -87,4 +87,6 @@ Claude Code・Codexの会話は登録済みのagent-mcpを通す。Claude Code�
 
 Codexには [Task 001](tasks/001-design-review.md) の設計レビューを、Claude Codeには [Task 002](tasks/002-independent-review.md) の独立監査を依頼する。未決事項の承認後、[Task 003](tasks/003-implementation.md) からScala本体の実装を開始する。
 
-ライセンスは未確定。公開リポジトリにする前に決定すること。
+## ライセンス
+
+Eidosは [MIT License](LICENSE) の下で提供する。Alloyやその他の第三者依存ライブラリにはそれぞれのライセンスが適用される。
